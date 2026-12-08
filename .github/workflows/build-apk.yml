@@ -1,0 +1,43 @@
+name: Build Voice Party APK
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Unzip Project
+        run: |
+          ZIP=$(ls *.zip | head -n 1)
+          unzip -q "$ZIP" -d extracted
+          INNER=$(find extracted -name "gradlew" -printf '%h\n' | head -n 1)
+          echo "PROJECT_DIR=$INNER" >> $GITHUB_ENV
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Ensure debug keystore and env exist
+        run: |
+          cd "$PROJECT_DIR"
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          cp debug.keystore ../debug.keystore || true
+          mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore || true
+          if [ ! -f .env ] && [ -f .env.example ]; then
+            cp .env.example .env
+          fi
+      - name: Build Debug APK
+        run: |
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug
+      - name: Prepare APK for
