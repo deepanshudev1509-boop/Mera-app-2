@@ -34,15 +34,15 @@ jobs:
           mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore || true
           if [ ! -f .env ] && [ -f .env.example ]; then
             cp .env.example .env
-           fi
+          fi
       - name: Build Debug APK
         run: |
           cd "$PROJECT_DIR"
           chmod +x gradlew
           ./gradlew :app:assembleDebug
-         APK=$(find "$GITHUB_WORKSPACE" -name "app-debug.apk" | head -n 1)
-         mkdir -p "$GITHUB_WORKSPACE/dist"
-         cp "$APK" "$GITHUB_WORKSPACE/dist/VoiceParty.apk"
+          APK=$(find "$GITHUB_WORKSPACE" -name "app-debug.apk" | head -n 1)
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp "$APK" "$GITHUB_WORKSPACE/dist/VoiceParty.apk"
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
